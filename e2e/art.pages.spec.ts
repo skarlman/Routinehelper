@@ -9,7 +9,9 @@ test('a step picture loads from the art folder under the subpath', async ({ page
   await startHere(page)
   await setClock(page, 'Måndag', '07:00')
 
-  const picture = page.getByRole('region', { name: 'Nu' }).locator('img[src^="/rutinappen/art/"]')
+  const picture = page
+    .getByRole('region', { name: 'Nu' })
+    .locator('img[src^="/Routinehelper/art/"]')
   await expect(picture).toHaveCount(1)
   await expect
     .poll(() => picture.evaluate((image) => (image as HTMLImageElement).naturalWidth))

@@ -18,7 +18,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "e2e": "tsc -b && vite build && VITE_PREVIEW_PANEL=1 vite build --outDir dist-preview && VITE_BASE=/rutinappen/ VITE_PREVIEW_PANEL=1 vite build --outDir dist-pages && playwright test",
+    "e2e": "tsc -b && vite build && VITE_PREVIEW_PANEL=1 vite build --outDir dist-preview && VITE_BASE=/Routinehelper/ VITE_PREVIEW_PANEL=1 vite build --outDir dist-pages && playwright test",
     "check:privacy": "scripts/check-history.sh && scripts/check-dist.sh dist && scripts/check-dist.sh dist-pages",
     "test:scripts": "scripts/check-dist.test.sh",
     "deps:update": "node scripts/update-deps.ts",

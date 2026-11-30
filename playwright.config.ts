@@ -6,7 +6,7 @@ const NO_PREVIEW_PORT = 4174
 const NO_PREVIEW_SPEC = /no-preview\.spec\.ts/
 // A third build served the way GitHub Pages will: under a subpath and without any header.
 const PAGES_PORT = 4175
-const PAGES_BASE = '/rutinappen/'
+const PAGES_BASE = '/Routinehelper/'
 const PAGES_SPEC = /pages\.spec\.ts/
 const isCI = Boolean(process.env.CI)
 

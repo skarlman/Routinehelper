@@ -11,10 +11,10 @@ import {
   watchRequests,
 } from './release.ts'
 
-// Runs only in project android-chrome-pages: the build made with VITE_BASE=/rutinappen/,
-// served under /rutinappen/ WITHOUT any security headers, the way GitHub Pages will.
+// Runs only in project android-chrome-pages: the build made with VITE_BASE=/Routinehelper/,
+// served under /Routinehelper/ WITHOUT any security headers, the way GitHub Pages will.
 
-const BASE = '/rutinappen/'
+const BASE = '/Routinehelper/'
 
 test.use({ viewport: { width: 412, height: 915 } })
 

@@ -545,8 +545,14 @@ Criteria 1–134 are built and tested. Criteria 135–138 (publish and deploy) a
      history and build. The hosting account serves only this app: no `<account>.github.io` user
      site and no other repo with Pages turned on, because they would share this app's origin,
      storage and service worker scope.
-136. CI gets a job `deploy` that `needs: check`, runs only for pushes to `main`, builds once
-     with the repo's base path and publishes `dist/` to GitHub Pages. Its Pages permissions are
+     Recorded deviation (user's decision): the app is hosted on an account that has other Pages
+     project sites, so it shares their origin. Accepted because the app touches only `rutin:*`
+     keys, its service worker and caches are scoped to its base path, and that account has no
+     `<account>.github.io` user site. Kept true by hand: no user site is ever created there,
+     and none of the other sites calls `localStorage.clear()` or registers a service worker
+     with a wider scope.
+136. CI gets a job `deploy` that `needs: check`, runs only for pushes to `prod` (a release is a
+     merge of `main` into `prod`), builds once with the repo's base path and publishes `dist/` to GitHub Pages. Its Pages permissions are
      set on that job only, its actions are pinned to commit SHAs, and it uses no secrets. A red
      `check` never deploys. The deployed build is made without the preview-panel flag; the job
      checks that the panel's code is not in it before it publishes.

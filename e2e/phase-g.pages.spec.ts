@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { watchForProblems } from './helpers.ts'
 import { setClock, startHere, waitForServiceWorker } from './release.ts'
 
-// Runs only in project android-chrome-pages: under /rutinappen/ with the CSP as a meta tag.
+// Runs only in project android-chrome-pages: under /Routinehelper/ with the CSP as a meta tag.
 
 test.use({ viewport: { width: 412, height: 915 } })
 
@@ -65,6 +65,6 @@ test('a normal walk under the subpath records no violations and the service work
   const scriptUrl = await page.evaluate(
     async () => (await navigator.serviceWorker.ready).active?.scriptURL ?? null,
   )
-  expect(scriptUrl).toMatch(/\/rutinappen\/sw\.js$/)
+  expect(scriptUrl).toMatch(/\/Routinehelper\/sw\.js$/)
   expect(await problems()).toEqual([])
 })

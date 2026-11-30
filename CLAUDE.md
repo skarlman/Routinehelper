@@ -48,8 +48,9 @@ comments, test names and commit messages are English.
 
 ## Gotchas
 
-- Order: everything local first; publish and deploy last (acceptance criteria 135–138).
-  No remote, push or CI/deploy work before that.
+- Published: origin is GitHub (public, single initial commit). Pushing to `main` runs CI only;
+  a release is `main` merged into `prod` and pushed, which deploys to Pages (criterion 136).
+  Pushes and releases need the user's go-ahead.
 - Host will be GitHub Pages (`/<repo>/` subpath, no custom headers): the CSP also ships as a
   meta tag rendered from deploy/headers; headers without a meta form are a recorded deviation.
 - The prod CSP lives in deploy/headers. `pnpm dev` doesn't enforce it; `pnpm preview` and

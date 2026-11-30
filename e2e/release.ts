@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test'
 import { completeWelcome } from './helpers.ts'
 
-// Shared by e2e/pages.spec.ts (served under /rutinappen/, no headers) and e2e/phase-e.spec.ts
+// Shared by e2e/pages.spec.ts (served under /Routinehelper/, no headers) and e2e/phase-e.spec.ts
 // (served at /, production headers). Navigation is relative (`./`) so that the baseURL's
 // subpath is kept; helpers.ts `startAs` uses `goto('/')`, which would leave it.
 
