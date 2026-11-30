@@ -1,0 +1,38 @@
+# Dependencies and build output
+node_modules
+dist
+dist-preview
+dist-pages
+dist-ssr
+dev-dist
+coverage
+playwright-report
+test-results
+blob-report
+.playwright-mcp
+*.tsbuildinfo
+
+# Logs
+logs
+*.log
+pnpm-debug.log*
+
+# Secrets and env files (VITE_* values are public anyway; never put secrets here)
+.env
+.env.*
+!.env.example
+
+# Personal / local-only files
+*.local
+CLAUDE.local.md
+.claude/settings.local.json
+# Privacy blocklist for the pre-commit hook: names, places etc. Never commit.
+blocklist.local.txt
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.sw?

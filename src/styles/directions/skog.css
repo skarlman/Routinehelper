@@ -1,0 +1,43 @@
+/*
+ * Skog: muted greens and earth tones, sturdier type (Atkinson Hyperlegible) and squarer
+ * shapes, a slightly denser list.
+ */
+[data-direction='skog'] {
+  --font-sans: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --font-weight-normal: 400;
+  --font-weight-bold: 700;
+
+  /* Pale moss paper, dark pine text. */
+  --background: oklch(0.955 0.018 110);
+  --foreground: oklch(0.27 0.03 140);
+  --card: oklch(0.985 0.01 105);
+  --card-foreground: oklch(0.27 0.03 140);
+  --popover: oklch(0.985 0.01 105);
+  --popover-foreground: oklch(0.27 0.03 140);
+  /* Deep forest green. */
+  --primary: oklch(0.42 0.085 150);
+  --primary-foreground: oklch(0.985 0.01 105);
+  --secondary: oklch(0.9 0.035 115);
+  --secondary-foreground: oklch(0.27 0.03 140);
+  --muted: oklch(0.915 0.025 110);
+  --muted-foreground: oklch(0.42 0.03 130);
+  /* Ochre, like autumn birch leaves, for the celebration. */
+  --accent: oklch(0.88 0.07 85);
+  --accent-foreground: oklch(0.27 0.03 140);
+  /* Bark brown, not red. */
+  --destructive: oklch(0.42 0.07 60);
+  --border: oklch(0.82 0.035 115);
+  --input: oklch(0.7 0.04 115);
+  --ring: oklch(0.42 0.085 150);
+  --radius: 0.25rem;
+  /* Flat, like paper on a table: an outline instead of a soft shadow. */
+  --shadow-card: 0 0 0 1px var(--border);
+
+  --color-timer: oklch(0.66 0.1 145);
+  --color-timer-track: oklch(0.89 0.03 105);
+
+  --spacing-card: 1.25rem;
+  --spacing-row: 0.5rem;
+  --spacing-section: 1.25rem;
+  --text-nu: 1.625rem;
+}

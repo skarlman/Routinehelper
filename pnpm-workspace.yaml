@@ -1,0 +1,27 @@
+# pnpm settings (supply chain, OWASP A03). Not a monorepo: no `packages:` list.
+
+# Only install versions that have been public for at least 7 days.
+minimumReleaseAge: 10080
+
+# Dependency install/build scripts are blocked by default in pnpm 10.
+# Keep this list empty unless a package truly needs its build script.
+onlyBuiltDependencies: []
+
+# Fail if a package version has weaker publish trust (provenance) than earlier versions.
+trustPolicy: no-downgrade
+# Reviewed exceptions: exact versions only, each with the reason.
+trustPolicyExclude:
+  # workbox-build >=7.4 (via vite-plugin-pwa 2) uses this fork of
+  # @surma/rollup-plugin-off-main-thread. Reviewed 2026-11-21: index.js and
+  # loader.ejs are identical to the original 2.2.3 apart from one URL in an error
+  # message; no install scripts. Published without provenance, hence the exclusion.
+  - '@trickfilm400/rollup-plugin-off-main-thread@3.0.0-pre1'
+
+# Transitive dependencies may not come from git repos or raw tarball URLs.
+blockExoticSubdeps: true
+
+peerDependencyRules:
+  allowedVersions:
+    # jsx-a11y 6.10 predates ESLint 10 but works with it (verified 2026-11-21: its rules
+    # fire under eslint 10.15). Remove when jsx-a11y declares ESLint 10 support.
+    eslint-plugin-jsx-a11y>eslint: '10'

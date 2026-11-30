@@ -1,0 +1,29 @@
+/* Stylesheet entry: tokens first, then the three directions' values, fonts and motion, then
+   base element styles. No component CSS here. */
+@import './tokens.css';
+@import './directions/akvarell.css';
+@import './directions/skog.css';
+@import './directions/skymning.css';
+@import './fonts.css';
+@import './motion.css';
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans font-normal;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+}
+
+/* The Nu card's step text: room for two lines whatever the text, centered, so that the
+   button below keeps its place from step to step. */
+.nu-title {
+  display: grid;
+  min-height: 2lh;
+  place-items: center;
+}

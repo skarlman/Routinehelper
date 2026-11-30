@@ -1,0 +1,30 @@
+dist
+dist-preview
+dist-pages
+dev-dist
+coverage
+playwright-report
+test-results
+.playwright-mcp
+pnpm-lock.yaml
+public
+specs
+deploy/headers
+
+# Claude Code's Linux sandbox mounts /dev/null over protected paths. They exist only inside
+# the sandbox and can't be read, so keep Prettier away from them.
+/.bash*
+/.zsh*
+/.zprofile
+/.profile
+/.gitconfig
+/.gitmodules
+/.ripgreprc
+/.idea
+/.vscode
+/.claude/*
+!/.claude/agents
+!/.claude/hooks
+!/.claude/rules
+!/.claude/skills
+!/.claude/settings.json

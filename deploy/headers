@@ -1,0 +1,27 @@
+# Security headers for the production static host. THIS FILE IS THE SOURCE OF TRUTH.
+#
+# Format: one "Name: value" per header; indented lines continue the previous value.
+# `pnpm preview` (and therefore `pnpm e2e`) serves exactly these headers, so the e2e
+# suite is the real CSP check. Translate this file into the host's config format
+# (e.g. a Caddyfile `header` block) when deploying.
+# Changes need the user's approval (enforced by .claude/hooks/guard.sh).
+
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self';
+  img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self';
+  manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'none';
+  form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests;
+  require-trusted-types-for 'script'; trusted-types default
+
+# Trusted Types (Chromium only) is enforced since phase G (approved 2026-11-23): the only
+# policy is "default" in src/trusted-types.ts, which lets the service worker URL through.
+
+Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Resource-Policy: same-origin
+
+# Caching is path-specific; configure it on the host:
+#   /index.html, /sw.js, /manifest.webmanifest   Cache-Control: no-cache
+#   /assets/*  (hashed file names)               Cache-Control: public, max-age=31536000, immutable

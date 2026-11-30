@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Privacy guard: blocks commit messages that contain a term from the local blocklist.
+set -euo pipefail
+source "$(dirname "$0")/blocklist-lib.sh"
+
+patterns=$(blocklist_patterns)
+trap 'rm -f "$patterns"' EXIT
+
+if grep -v '^#' "$1" | grep -qiF -f "$patterns"; then
+  echo "commit-msg: the commit message contains a blocklisted term. Reword it." >&2
+  exit 1
+fi

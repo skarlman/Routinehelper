@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Privacy guard: blocks the commit if the commit identity, a staged file path or an
+# added line contains a term from the local blocklist. Matched terms are not printed.
+# Binary files (images, screenshots) are NOT scanned: check them yourself.
+set -euo pipefail
+source "$(dirname "$0")/blocklist-lib.sh"
+
+patterns=$(blocklist_patterns)
+trap 'rm -f "$patterns"' EXIT
+fail=0
+
+# 1. Commit identity: commits must use the anonymous no-reply identity.
+for ident in "$(git var GIT_AUTHOR_IDENT 2>/dev/null || true)" "$(git var GIT_COMMITTER_IDENT 2>/dev/null || true)"; do
+  if grep -qiF -f "$patterns" <<<"$ident"; then
+    echo "pre-commit: the commit identity matches the blocklist. Use the anonymous no-reply identity." >&2
+    fail=1
+    break
+  fi
+done
+
+# 2. Staged file paths.
+if git diff --cached --name-only --diff-filter=ACMR | grep -qiF -f "$patterns"; then
+  echo "pre-commit: a staged file path contains a blocklisted term." >&2
+  fail=1
+fi
+
+# 3. Added lines (file:line only, so the matched term isn't echoed).
+hits=$(git diff --cached -U0 --no-color --no-ext-diff --diff-filter=ACMR |
+  awk '/^\+\+\+ /{file=substr($0,7); next}
+       /^@@/{match($0, /\+[0-9]+/); line=substr($0, RSTART+1, RLENGTH-1)-1; next}
+       /^\+/{line++; print file ":" line "\t" substr($0,2)}' |
+  grep -iF -f "$patterns" | cut -f1 || true)
+if [[ -n "$hits" ]]; then
+  echo "pre-commit: blocklisted term found in added lines (file:line):" >&2
+  echo "$hits" | sed 's/^/  /' >&2
+  fail=1
+fi
+
+if [[ $fail -ne 0 ]]; then
+  echo "Commit blocked by the privacy guard (blocklist.local.txt). Remove the personal data and try again." >&2
+  exit 1
+fi

@@ -1,0 +1,87 @@
+/*
+ * Design tokens: the ONLY place colors, radii and other visual constants are defined.
+ * Components use the Tailwind utilities these generate (bg-primary, rounded-lg, min-h-touch …),
+ * never raw hex/oklch values. See .claude/skills/design-system/tokens.md.
+ *
+ * This file holds the shared structure. The VALUES come from one of three visual directions in
+ * ./directions/, selected by `data-direction` on <html> from the current person's theme.
+ * No red anywhere (spec: "Ingen skam"). No dark mode in v1.
+ */
+
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+/* `dark:` only applies under a .dark class, which v1 never sets (no dark mode in v1). */
+@custom-variant dark (&:is(.dark *));
+/* Short screens (a 360×800 phone and anything with browser bars): the Nu view makes room so
+   that "Klart ✓" stays on the first screen. */
+@custom-variant short (@media (max-height: 820px));
+
+@theme {
+  /* Large, calm touch targets (Android recommends 48dp). Utilities: h-touch, min-h-touch … */
+  --spacing-touch: 3rem;
+
+  /* "Klart ✓", the one primary action. Utility: min-h-primary. */
+  --spacing-primary: 4rem;
+  /* Time-timer disc diameter. Utility: size-disc. */
+  --spacing-disc: 11rem;
+
+  /* Density, set per direction. Utilities: p-card, py-row, gap-section. */
+  --spacing-card: 1.5rem;
+  --spacing-row: 0.75rem;
+  --spacing-section: 1.5rem;
+
+  /* Type scale for the one thing in focus. Utilities: text-nu, text-nu-emoji, text-celebration. */
+  --text-nu: 1.75rem;
+  --text-nu-emoji: 4.5rem;
+  --text-celebration: 5.5rem;
+
+  /* Each direction has one typeface in two weights. Utilities: font-normal, font-bold. */
+  --font-weight-normal: 400;
+  --font-weight-bold: 700;
+
+  /* Utility: shadow-card. */
+  --shadow-card: 0 1px 2px oklch(0.3 0.02 60 / 0.06), 0 8px 24px oklch(0.3 0.02 60 / 0.06);
+
+  /* Calm time-timer fill; never changes as time runs out. Utilities: fill-timer, fill-timer-track. */
+  --color-timer: oklch(0.74 0.08 195);
+  --color-timer-track: oklch(0.93 0.015 85);
+
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Utility: animate-confetti (see motion.css). */
+  --animate-confetti: confetti-fall 1.9s ease-out forwards;
+  /* Utility: animate-pace-in, the soft change of the pace row (see motion.css). */
+  --animate-pace-in: pace-in 300ms ease-out;
+}
+
+/* shadcn/ui semantic tokens (Tailwind utilities: bg-background, text-primary …). */
+@theme inline {
+  --font-heading: var(--font-sans);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}

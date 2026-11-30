@@ -1,0 +1,43 @@
+/*
+ * Akvarell: warm paper, soft teal timer, rounded humanist type (Nunito), generous whitespace.
+ * The default direction: also applies when no data-direction is set.
+ */
+:root,
+[data-direction='akvarell'] {
+  --font-sans: 'Nunito', system-ui, sans-serif;
+  --font-weight-normal: 500;
+  --font-weight-bold: 800;
+
+  /* Warm paper background, soft brown-grey text. Keep --background in sync with
+     background_color/theme_color in vite.config.ts (the manifest needs hex). */
+  --background: oklch(0.975 0.012 85);
+  --foreground: oklch(0.3 0.02 60);
+  --card: oklch(0.995 0.006 85);
+  --card-foreground: oklch(0.3 0.02 60);
+  --popover: oklch(0.995 0.006 85);
+  --popover-foreground: oklch(0.3 0.02 60);
+  /* One calm accent (deep teal). White text on it passes 4.5:1. */
+  --primary: oklch(0.5 0.08 200);
+  --primary-foreground: oklch(0.99 0.005 85);
+  --secondary: oklch(0.94 0.02 85);
+  --secondary-foreground: oklch(0.3 0.02 60);
+  --muted: oklch(0.94 0.015 85);
+  --muted-foreground: oklch(0.46 0.02 60);
+  /* Soft peach highlight for the celebration. */
+  --accent: oklch(0.92 0.045 60);
+  --accent-foreground: oklch(0.3 0.02 60);
+  /* Deliberately NOT red: a muted brown for "Ta bort". */
+  --destructive: oklch(0.45 0.06 50);
+  --border: oklch(0.89 0.015 85);
+  --input: oklch(0.78 0.02 85);
+  --ring: oklch(0.5 0.08 200);
+  --radius: 1rem;
+
+  --color-timer: oklch(0.74 0.08 195);
+  --color-timer-track: oklch(0.93 0.015 85);
+
+  --spacing-card: 1.75rem;
+  --spacing-row: 0.75rem;
+  --spacing-section: 1.75rem;
+  --text-nu: 1.75rem;
+}

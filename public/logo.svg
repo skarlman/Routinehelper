@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Placeholder icon (time-timer motif) until the anidoodle app icon exists. -->
+  <rect width="512" height="512" rx="112" fill="#fbf7f0"/>
+  <circle cx="256" cy="256" r="176" fill="#e9e2d6"/>
+  <path d="M256 256 L256 80 A176 176 0 1 1 90.6 316.2 Z" fill="#6cb8bd"/>
+  <circle cx="256" cy="256" r="20" fill="#4a4038"/>
+</svg>

@@ -1,0 +1,129 @@
+/*
+ * The one orchestrated moment: a short confetti burst when the last step is checked.
+ * Pieces are positioned and timed here (the CSP forbids inline styles); colors are tokens.
+ * The component does not render it at all under prefers-reduced-motion.
+ */
+@keyframes confetti-fall {
+  0% {
+    transform: translateY(-1.5rem) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(16rem) rotate(320deg);
+    opacity: 0;
+  }
+}
+
+.confetti {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.confetti > span {
+  position: absolute;
+  top: 0;
+  width: 0.6rem;
+  height: 0.9rem;
+  border-radius: 0.15rem;
+  opacity: 0;
+  background: var(--primary);
+  animation: var(--animate-confetti);
+}
+
+.confetti > span:nth-child(3n + 1) {
+  background: var(--color-timer);
+}
+.confetti > span:nth-child(3n + 2) {
+  background: var(--card);
+  border-radius: 50%;
+}
+
+.confetti > span:nth-child(1) {
+  left: 4%;
+  animation-delay: 0ms;
+}
+.confetti > span:nth-child(2) {
+  left: 10%;
+  animation-delay: 180ms;
+}
+.confetti > span:nth-child(3) {
+  left: 17%;
+  animation-delay: 60ms;
+}
+.confetti > span:nth-child(4) {
+  left: 23%;
+  animation-delay: 260ms;
+}
+.confetti > span:nth-child(5) {
+  left: 30%;
+  animation-delay: 120ms;
+}
+.confetti > span:nth-child(6) {
+  left: 36%;
+  animation-delay: 20ms;
+}
+.confetti > span:nth-child(7) {
+  left: 43%;
+  animation-delay: 220ms;
+}
+.confetti > span:nth-child(8) {
+  left: 49%;
+  animation-delay: 90ms;
+}
+.confetti > span:nth-child(9) {
+  left: 56%;
+  animation-delay: 300ms;
+}
+.confetti > span:nth-child(10) {
+  left: 62%;
+  animation-delay: 40ms;
+}
+.confetti > span:nth-child(11) {
+  left: 69%;
+  animation-delay: 200ms;
+}
+.confetti > span:nth-child(12) {
+  left: 75%;
+  animation-delay: 140ms;
+}
+.confetti > span:nth-child(13) {
+  left: 82%;
+  animation-delay: 280ms;
+}
+.confetti > span:nth-child(14) {
+  left: 88%;
+  animation-delay: 70ms;
+}
+.confetti > span:nth-child(15) {
+  left: 93%;
+  animation-delay: 240ms;
+}
+.confetti > span:nth-child(16) {
+  left: 97%;
+  animation-delay: 110ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* The pace row under the timer changes with a short fade, never a jump or a blink. */
+@keyframes pace-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
