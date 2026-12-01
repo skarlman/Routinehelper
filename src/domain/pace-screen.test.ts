@@ -31,35 +31,35 @@ describe('pace in the active screen state (40)', () => {
     expect(paceAt('07:00')).toBe('onTrack')
   })
 
-  it('is on track at the last minute before the grace runs out', () => {
-    // 23 minutes left; after the current step 25.
-    expect(paceAt('07:07')).toBe('onTrack')
+  it('is on track in the last minute before the steps after need all the time', () => {
+    // 26 minutes left; after the current step 25.
+    expect(paceAt('07:04')).toBe('onTrack')
   })
 
   it('turns tight a minute later, when the screen state is evaluated again', () => {
-    // 22 minutes left; after the current step 25.
-    expect(paceAt('07:08')).toBe('tight')
+    // 25 minutes left; after the current step 25.
+    expect(paceAt('07:05')).toBe('tight')
   })
 
   it('uses the minutes the timer shows: rounded up', () => {
-    const now = new Date(at('mon', '07:07').getTime() + 30_000)
+    const now = new Date(at('mon', '07:04').getTime() + 30_000)
 
     const state = asView(screenState(morning(), aSession(key), now, 'Alex'), 'active')
 
-    expect(state.remaining.minutes).toBe(23)
+    expect(state.remaining.minutes).toBe(26)
     expect(state.pace).toBe('onTrack')
   })
 
   it('goes back to on track at once when the current step is checked off', () => {
-    expect(paceAt('07:08')).toBe('tight')
+    expect(paceAt('07:05')).toBe('tight')
 
-    expect(paceAt('07:08', aSession(key, ['s1']))).toBe('onTrack')
+    expect(paceAt('07:05', aSession(key, ['s1']))).toBe('onTrack')
   })
 
   it('follows an unchecked step: it turns tight again', () => {
-    expect(paceAt('07:08', aSession(key, ['s1']))).toBe('onTrack')
+    expect(paceAt('07:05', aSession(key, ['s1']))).toBe('onTrack')
 
-    expect(paceAt('07:08', aSession(key, []))).toBe('tight')
+    expect(paceAt('07:05', aSession(key, []))).toBe('tight')
   })
 
   it('is on track on the last unchecked step until the end time', () => {
@@ -67,17 +67,17 @@ describe('pace in the active screen state (40)', () => {
   })
 
   it('follows a transport switch: the ride time leaves more minutes', () => {
-    expect(paceAt('07:08')).toBe('tight')
+    expect(paceAt('07:05')).toBe('tight')
 
-    expect(paceAt('07:08', aSession(key, [], { transportOverride: 'drive' }))).toBe('onTrack')
+    expect(paceAt('07:05', aSession(key, [], { transportOverride: 'drive' }))).toBe('onTrack')
   })
 
   it('follows a switch back to walking: the earlier end time makes it tight', () => {
     const driving = aSession(key, [], { transportOverride: 'drive' })
     const walking = aSession(key, [], { transportOverride: 'walk' })
 
-    expect(paceAt('07:08', driving)).toBe('onTrack')
-    expect(paceAt('07:08', walking)).toBe('tight')
+    expect(paceAt('07:05', driving)).toBe('onTrack')
+    expect(paceAt('07:05', walking)).toBe('tight')
   })
 
   it('counts a temporary step among the steps still to do', () => {
@@ -91,14 +91,14 @@ describe('pace in the active screen state (40)', () => {
     const extra = aStep().withId('extra').withMinutes(10).build()
     const session = aSession(key, ['s1', 'extra'], { extraSteps: [extra] })
 
-    // After the current step s2: s3 = 15; 13 minutes left is 2 over.
-    expect(paceAt('07:17', session)).toBe('onTrack')
+    // After the current step s2: s3 = 15; 16 minutes left.
+    expect(paceAt('07:14', session)).toBe('onTrack')
   })
 
   it('ignores the session of another occurrence', () => {
     const stale = aSession(sessionKey('tue', 'morning'), ['s1'])
 
-    expect(paceAt('07:08', stale)).toBe('tight')
+    expect(paceAt('07:05', stale)).toBe('tight')
   })
 
   it('is part of the afternoon and evening as well', () => {

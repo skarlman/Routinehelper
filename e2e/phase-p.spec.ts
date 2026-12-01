@@ -147,8 +147,8 @@ test('a morning that turns tight shows the tight line and a check-off brings the
   await expect(paceRow(page)).toContainText(withoutEmoji(PACE_TEXT.onTrack))
   const onTrackHeight = await heightOf(paceRow(page))
 
-  // 36 minutes left and 39 minutes of steps after the first one.
-  await setClock(page, 'Måndag', '07:24')
+  // 39 minutes left and 39 minutes of steps after the first one.
+  await setClock(page, 'Måndag', '07:21')
 
   await expect(paceRow(page)).toContainText(withoutEmoji(PACE_TEXT.tight))
   expect(await heightOf(paceRow(page))).toBeCloseTo(onTrackHeight, 0)

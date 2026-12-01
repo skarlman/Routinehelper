@@ -216,6 +216,30 @@ describe('Nu card time (35)', () => {
     expect(timeLine()).toHaveTextContent(/^5 min · .*07:30$/)
   })
 
+  it('hides the mark from screen readers: it is decoration next to the text', () => {
+    startApp({ now: at('mon', '07:12'), data: onlyWalk().build() })
+
+    expect(within(nuCard()).getByText(NU_SHORT_MARK)).toHaveAttribute('aria-hidden', 'true')
+  })
+
+  it('moves the finish time back when the later step is unchecked again', async () => {
+    const { user } = startApp({ now: at('mon', '07:07'), data: onlyWalk().build() })
+    const breakfast = () => screen.getByRole('checkbox', { name: /Ät frukost/ })
+
+    await user.click(breakfast())
+    await user.click(breakfast())
+
+    expect(timeLine()).toHaveTextContent(/^5 min · .*07:15$/)
+  })
+
+  it('follows the transport: a later end time gives a later finish time', async () => {
+    const { user } = startApp({ now: at('mon', '07:07'), data: bothTimes().build() })
+
+    await user.click(switchToDrive())
+
+    expect(timeLine()).toHaveTextContent(/^5 min · .*07:30$/)
+  })
+
   it('shows only the minutes after the end time', () => {
     startApp({ now: at('mon', '07:40'), data: onlyWalk().build() })
 

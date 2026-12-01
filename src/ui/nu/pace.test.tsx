@@ -19,7 +19,7 @@ const MINUTE = 60_000
 const key = sessionKey('mon', 'morning')
 
 /** Monday morning, walking 07:30 and driving 07:45: "Strumpor" (5 min), "Frukost" (10 min) and
- * "Tänder" (15 min). The first step is current and 25 minutes follow it, so 22 minutes left or
+ * "Tänder" (15 min). The first step is current and 25 minutes follow it, so 25 minutes left or
  * fewer is tight. */
 const morning = () =>
   aPersonData()
@@ -31,8 +31,8 @@ const morning = () =>
     .withEndTime('morning', 'mon', '07:30')
     .withDrive('mon', '07:45')
 
-const ON_TRACK = at('mon', '07:07')
-const TIGHT = at('mon', '07:08')
+const ON_TRACK = at('mon', '07:04')
+const TIGHT = at('mon', '07:05')
 
 const paceRow = () => screen.getByRole('status', { name: PACE_LABEL })
 const paceRows = () => screen.queryAllByRole('status', { name: PACE_LABEL })
@@ -65,7 +65,7 @@ describe('the pace row in the active view (41)', () => {
   it('sits under the timer text and above the Nu card', () => {
     startApp({ now: ON_TRACK, data: morning().build() })
 
-    expect(follows(screen.getByText('23 min kvar'), paceRow())).toBe(true)
+    expect(follows(screen.getByText('26 min kvar'), paceRow())).toBe(true)
     expect(follows(paceRow(), nuCard())).toBe(true)
   })
 
@@ -231,7 +231,7 @@ describe('pace follows what happens (40, 42)', () => {
 
 describe('the pace row is a polite status region that announces a change once (45)', () => {
   it('is the same element across the minute ticks and across a change of state', () => {
-    startApp({ now: at('mon', '07:05'), data: morning().build() })
+    startApp({ now: at('mon', '07:03'), data: morning().build() })
     const row = paceRow()
 
     advance(MINUTE)
@@ -317,12 +317,17 @@ describe('pace does not change anything else (46)', () => {
     advance(MINUTE)
 
     expect(within(nuCard()).getByText('Strumpor')).toBeInTheDocument()
-    expect(screen.getByText('22 min kvar')).toBeInTheDocument()
+    expect(screen.getByText('25 min kvar')).toBeInTheDocument()
     expect(screen.getAllByRole('checkbox')).toHaveLength(2)
   })
 
   it('plays no sound and makes no new request for the wake lock when it turns tight', () => {
-    const { sound, wakeLock } = startApp({ now: ON_TRACK, data: morning().build() })
+    // The next step's own chime falls on the same minute; here it has already played.
+    const { sound, wakeLock } = startApp({
+      now: ON_TRACK,
+      data: morning().build(),
+      session: aSession(key, [], { chimed: ['s1', 's2'] }),
+    })
     const played = [...sound.played]
     const requests = wakeLock.requests
 

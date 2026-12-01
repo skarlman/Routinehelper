@@ -1,6 +1,6 @@
 import { CATALOG } from '@/catalog'
 import { stepArt } from '@/domain/art'
-import { ONLY_TODAY_TAG } from '@/domain/copy'
+import { NU_SHORT_MARK, ONLY_TODAY_TAG } from '@/domain/copy'
 import type { Step } from '@/domain/model'
 import { useArt } from '../art-context'
 import { Picture } from '../Picture'
@@ -16,11 +16,13 @@ export function NuCard({
   step: Step
   /** A temporary step of this occurrence: the card says "bara idag". */
   temporary: boolean
-  /** "5 min · klar ungefär 07:12" or "5 min". */
+  /** "5 min · klar senast 07:12", see `nuTimeText`. */
   time: string
   onDone: () => void
 }) {
   const art = stepArt(step, CATALOG, useArt())
+  // The leaf is decoration: the minutes after it say the same to a screen reader.
+  const short = time.startsWith(NU_SHORT_MARK)
   return (
     <section
       aria-label="Nu"
@@ -35,9 +37,16 @@ export function NuCard({
       {/* Room for two lines always, so that "Klart" does not move between steps. */}
       <p className="nu-title text-nu leading-tight font-bold text-balance">{step.text}</p>
       {temporary && <p className="text-sm text-muted-foreground">{ONLY_TODAY_TAG}</p>}
-      {/* Not announced: the finish time changes every minute. */}
+      {/* Not announced: the minutes can change every minute. */}
       <p aria-live="off" className="text-muted-foreground">
-        {time}
+        {short ? (
+          <>
+            <span aria-hidden="true">{NU_SHORT_MARK}</span>
+            {time.slice(NU_SHORT_MARK.length)}
+          </>
+        ) : (
+          time
+        )}
       </p>
       <Button size="primary" className="w-full" onClick={onDone}>
         Klart ✓

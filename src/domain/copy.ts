@@ -75,6 +75,13 @@ export const PACE_TEXT: Record<Pace, string> = {
 /** The accessible name of the pace row. */
 export const PACE_LABEL = 'Takt'
 
+/** Before the Nu card's time line when there is less time than the step takes: the leaf of
+ * the pace row, never a warning sign. */
+export const NU_SHORT_MARK = '🍃'
+/** The Nu card's time line once the step's latest finish time has come: forward-looking, no
+ * clock time and no minutes behind. */
+export const NU_MOVE_ON_TEXT = 'Dags för nästa steg snart'
+
 /** Under an end time in editing: "Stegen tar 41 min · börja senast 06:49". Only the work
  * when there is no latest start that day. */
 export function fitLineText(work: number, latestStart: HHMM | null): string {

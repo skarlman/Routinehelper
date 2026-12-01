@@ -30,6 +30,8 @@ Criteria 1–134 are built and tested. Criteria 135–138 (publish and deploy) a
   now ≥ end time.
 - **Planned start** of a step = end time − the sum of the minutes of that step and of all later
   steps of today, checked or not.
+- **Latest finish** of the current step = end time − the sum of the minutes of the unchecked
+  steps other than the current step. For the last unchecked step it is the end time.
 - The **session key** of an occurrence is `<start day as YYYY-MM-DD>:<kind>`, for example
   `2026-01-05:evening`.
 - **Screen state**: one pure function answers what the screen shows for a person's data, the
@@ -47,9 +49,9 @@ Criteria 1–134 are built and tested. Criteria 135–138 (publish and deploy) a
   (🚶, 🚗) is checked on its own.
 - **Pace** of an occurrence in the `active` state, with `left` = the minutes the timer shows and
   `after` = the minutes of the unchecked steps other than the current step: `tight` when
-  `after − left ≥ PACE_GRACE_MIN` (3), `onTrack` otherwise. The current step always gets the
-  benefit of the doubt, because the app stores no timestamps; someone who follows the plan to
-  the minute never sees `tight`.
+  `after ≥ left`, `onTrack` otherwise. That is the minute the current step's latest finish
+  comes, so the pace row turns `tight` exactly when the Nu card shows "Dags för nästa steg
+  snart" (35). Someone who checks each step off before its latest finish never sees `tight`.
 
 ## Which routine is shown
 
@@ -158,9 +160,18 @@ Criteria 1–134 are built and tested. Criteria 135–138 (publish and deploy) a
 34. Each row is exposed as a checkbox named by the step's text. The Nu card is a polite live
     region, so the next step is announced. After "Klart ✓", focus stays on the new Nu card's
     "Klart ✓"; when that was the last step, focus moves to the celebration's heading.
-35. Given the state is `active` and now + the current step's minutes ≤ the end time, then the Nu
-    card shows "5 min · klar ungefär 07:12" (now + minutes, as HH:MM). Otherwise, and always
-    after the end time, it shows only "5 min". No other planned time is shown anywhere.
+35. Given the state is `active`, with `left` = latest finish − now in whole minutes, rounded up
+    from the minute on the clock, then the Nu card shows one time line:
+    - `left` ≥ the current step's minutes: "5 min · klar senast 07:12" (the step's minutes and
+      the latest finish as HH:MM);
+    - 0 < `left` < the step's minutes: "🍃 3 min · klar senast 07:12" (`left` instead of the
+      step's minutes);
+    - `left` ≤ 0: "Dags för nästa steg snart", with no clock time and no minutes.
+
+    The latest finish does not move with the clock; it is derived, so it follows every change
+    of today's steps or the end time at once: a check-off, an uncheck, a temporary step added
+    or removed, an edit and a transport switch. After the end time the card shows only
+    "5 min". No other planned time is shown anywhere.
 
 **Transport (mornings)**
 
@@ -169,7 +180,8 @@ Criteria 1–134 are built and tested. Criteria 135–138 (publish and deploy) a
     accessible name "Du går. Byt till skjuts". With drive: "🚗 Skjuts", "Skjuts. Byt till att
     gå". The header title shows the end time that applies ("Morgon · Iväg 07:30").
 37. Given the button is pressed, then `transportOverride` is stored in the session, and the end
-    time, the header, the timer, the window's close, the planned starts and the chimes follow
+    time, the header, the timer, the window's close, the planned starts, the Nu card's latest
+    finish and the chimes follow
     the other time at once. The override is gone at the next occurrence.
 38. Given only one of the two times is set, then that time applies whatever `defaultTransport`
     says, and the transport is shown as plain text, not a button. Given an override points to a

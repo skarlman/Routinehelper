@@ -48,7 +48,7 @@ export type ScreenState =
   | (RoutineScreen & {
       view: 'active'
       current: Step
-      /** "5 min · klar ungefär 07:12" or "5 min". */
+      /** The Nu card's time line, see `nuTimeText`. */
       nuTime: string
       remaining: { minutes: number; fraction: number; text: string }
       /** Whether what is left fits in the time left. Derived, never stored. */
@@ -103,7 +103,11 @@ export function screenState(
   const current = steps.find((entry) => !entry.checked)?.step
   if (current === undefined) return { ...routine, view: 'allDone' }
 
-  const nuTime = nuTimeText(current, now, occurrence.end)
+  // Every other unchecked step still has to fit after the current one.
+  const after = steps
+    .filter((entry) => !entry.checked && entry.step !== current)
+    .reduce((sum, entry) => sum + entry.step.minutes, 0)
+  const nuTime = nuTimeText(current, after, now, occurrence.end)
   const minutes = remainingMinutes(occurrence.end, now)
   if (minutes <= 0) {
     return { ...routine, view: 'timeUp', current, nuTime, message: TIME_UP_TEXT[kind] }

@@ -91,7 +91,9 @@ Efterhänget på 60 minuter gör att morgon och kväll ligger kvar en stund efte
 
 **Tidsplan**
 
-Appen räknar baklänges från sluttiden: stegets planerade start = sluttid − summan av minuterna för det steget och alla efterföljande steg idag. Planen används bara för plingen och för takten i Nu-vyn, aldrig för att visa hur mycket någon ligger efter.
+Appen räknar baklänges från sluttiden: stegets planerade start = sluttid − summan av minuterna för det steget och alla efterföljande steg idag. Planen används bara för plingen och för takten i Nu-vyn, aldrig för att visa hur mycket någon ligger efter. Nu-kortets ”klar senast” räknas på samma sätt, men bara med de steg som inte är avbockade.
+
+Det pågående steget ska vara klart senast sluttid − summan av minuterna för de ej avbockade stegen efter det. Den tiden står still när klockan går och flyttar sig bara när listan eller sluttiden ändras: ett steg bockas av eller ångras, läggs till, tas bort eller stängs av för idag, eller färdsättet byts. Den som följer tiden på Nu-kortet blir klar till sluttiden.
 
 **Avbockningar**
 
@@ -111,8 +113,8 @@ Nu-vyn är startsidan och visar bara den rutin vars fönster är öppet just nu.
 1. **Personraden:** bild och namn till vänster, kugghjulet till höger.
 2. **Rubriken:** rutinens namn och sluttid i klartext (”Morgon · Iväg 07:30”, ”Eftermiddag · Klart 17:00”, ”Kväll · Släck 20:30”). På morgonen står färdsättet under (”🚶 Du går” eller ”🚗 Skjuts”). Finns båda tiderna är det en knapp som byter till det andra för just idag. Sluttid, plan och pling räknas om direkt, och bytet gäller bara det här tillfället.
 3. **Time-timer:** en cirkel där en färgad yta krymper medsols mot noll vid sluttiden, som en Time Timer med 60-minutersskiva. Är det mer än 60 minuter kvar är skivan full. Under cirkeln står tiden, aldrig sekunder: ”23 min kvar”, och över en timme ”2 tim 20 min kvar”. Samma lugna färg hela tiden. På låga skärmar är skivan mindre med texten bredvid, så att ”Klart ✓” ryms utan att rulla.
-4. **Takten:** en liten bild och en kort rad direkt under tiden: ”Du är på god väg 🌿” eller ”Bra läge att gå vidare 🍃”. Raden blickar bara framåt: inga minuter efter, inget rött, inget nytt ljud. Den byter till ”gå vidare” när det pågående steget har dragit över några minuter jämfört med vad de återstående stegen lämnar plats för, och går tillbaka så fort ett steg bockas av. Inget om takten sparas.
-5. **Nu-kortet:** första ej avbockade steget, stort, med bild eller emoji, text och en stor knapp ”Klart ✓”. Under texten står stegets längd och ungefär när det är klart (”5 min · klar ungefär 07:12”), så länge det ryms före sluttiden.
+4. **Takten:** en liten bild och en kort rad direkt under tiden: ”Du är på god väg 🌿” eller ”Bra läge att gå vidare 🍃”. Raden blickar bara framåt: inga minuter efter, inget rött, inget nytt ljud. Den byter till ”gå vidare” i samma minut som Nu-kortets ”klar senast” har kommit, alltså när de återstående stegen behöver all tid som är kvar, och går tillbaka så fort det som återstår ryms igen. Inget om takten sparas.
+5. **Nu-kortet:** första ej avbockade steget, stort, med bild eller emoji, text och en stor knapp ”Klart ✓”. Under texten står stegets längd och när det senast behöver vara klart för att resten ska hinnas med (”5 min · klar senast 07:12”). Är det mindre tid kvar till dess än steget brukar ta står i stället minuterna som finns, med ett litet löv framför (”🍃 3 min · klar senast 07:12”). Har tiden redan kommit visas inget klockslag och inga minuter efter, bara en lugn rad: ”Dags för nästa steg snart”. Efter sluttiden står bara stegets längd.
 6. **Resten av listan:** övriga steg i ordning, mindre, med bild eller emoji, text och minuter. Varje rad kan bockas av med ett tryck, i valfri ordning. Avbockade steg visas nedtonade med bock och kan tryckas igen för att ångras. Tillfälliga steg har etiketten ”bara idag” och ett ✕ för att ta bort dem, följt av samma ”Ångra”-toast som i redigeringen.
 7. **”+ Bara idag”:** en diskret knapp under listan öppnar samma ark som ”+ Lägg till” i redigeringen (förslag och ”Eget steg”), men utan veckodagar. Knappen finns så länge fönstret är öppet, även under firandet och efter sluttiden; läggs ett steg till under firandet visas listan igen.
 

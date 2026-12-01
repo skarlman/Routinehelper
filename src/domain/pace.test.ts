@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { aStep } from '@/test/builders'
-import { PACE_GRACE_MIN, paceOf } from './pace'
+import { paceOf } from './pace'
 
 /** Three steps of 5, 10 and 15 minutes: s1 is first, s2 and s3 follow. */
 const plan = () => [
@@ -9,51 +9,44 @@ const plan = () => [
   aStep().withId('s3').withMinutes(15).build(),
 ]
 
-describe('paceOf: the grace (40)', () => {
-  it('has a grace of three minutes', () => {
-    expect(PACE_GRACE_MIN).toBe(3)
-  })
-
-  it('is on track when the minutes after the current step exceed the minutes left by less than the grace', () => {
-    // After the current step s1: s2 + s3 = 25 minutes. 23 left: 2 over.
-    expect(paceOf(plan(), [], 23)).toBe('onTrack')
-  })
-
-  it('is tight when the minutes after the current step exceed the minutes left by exactly the grace', () => {
-    expect(paceOf(plan(), [], 22)).toBe('tight')
-  })
-
-  it('is tight when they exceed the minutes left by more than the grace', () => {
-    expect(paceOf(plan(), [], 10)).toBe('tight')
-  })
-
-  it('is on track when the minutes left are more than the minutes after the current step', () => {
+describe('paceOf: the threshold (40)', () => {
+  it('is on track while the minutes left are more than the minutes after the current step', () => {
+    // After the current step s1: s2 + s3 = 25 minutes.
+    expect(paceOf(plan(), [], 26)).toBe('onTrack')
     expect(paceOf(plan(), [], 60)).toBe('onTrack')
+  })
+
+  it('is tight when the steps after the current one need all the minutes left', () => {
+    expect(paceOf(plan(), [], 25)).toBe('tight')
+  })
+
+  it('is tight when they need more than the minutes left', () => {
+    expect(paceOf(plan(), [], 10)).toBe('tight')
   })
 })
 
 describe('paceOf: which step is the current one (40)', () => {
   it('gives the current step the benefit of the doubt: it is the first unchecked step', () => {
-    // s1 is checked. Current is s2, after it: s3 = 15. 12 left is 3 over, 13 left is 2 over.
-    expect(paceOf(plan(), ['s1'], 12)).toBe('tight')
-    expect(paceOf(plan(), ['s1'], 13)).toBe('onTrack')
+    // s1 is checked. Current is s2, after it: s3 = 15.
+    expect(paceOf(plan(), ['s1'], 15)).toBe('tight')
+    expect(paceOf(plan(), ['s1'], 16)).toBe('onTrack')
   })
 
   it('counts every unchecked step after a step that was checked out of order', () => {
     // s2 checked first. Current is still s1; after it only s3 = 15.
-    expect(paceOf(plan(), ['s2'], 12)).toBe('tight')
-    expect(paceOf(plan(), ['s2'], 13)).toBe('onTrack')
+    expect(paceOf(plan(), ['s2'], 15)).toBe('tight')
+    expect(paceOf(plan(), ['s2'], 16)).toBe('onTrack')
   })
 
   it('does not count a checked step that comes after the current one', () => {
     // s3 checked; current s1; after it only s2 = 10.
-    expect(paceOf(plan(), ['s3'], 7)).toBe('tight')
-    expect(paceOf(plan(), ['s3'], 8)).toBe('onTrack')
+    expect(paceOf(plan(), ['s3'], 10)).toBe('tight')
+    expect(paceOf(plan(), ['s3'], 11)).toBe('onTrack')
   })
 
   it('ignores check-offs for steps that are not in the list', () => {
-    expect(paceOf(plan(), ['gone'], 22)).toBe('tight')
-    expect(paceOf(plan(), ['gone'], 23)).toBe('onTrack')
+    expect(paceOf(plan(), ['gone'], 25)).toBe('tight')
+    expect(paceOf(plan(), ['gone'], 26)).toBe('onTrack')
   })
 
   it('is on track when every step is checked, whatever the minutes left', () => {
@@ -105,19 +98,24 @@ describe('paceOf: following the plan (40)', () => {
     }
   })
 
-  it('is still on track when a step has run two minutes past its planned end', () => {
-    // Step "b" should be checked at minute 9; at minute 11 it is not.
-    expect(paceOf(steps(), ['a'], total - 11)).toBe('onTrack')
+  it('is still on track in the last minute of a step', () => {
+    // Step "b" should be checked at minute 9.
+    expect(paceOf(steps(), ['a'], total - 8)).toBe('onTrack')
   })
 
-  it('turns tight when a step has run three minutes past its planned end', () => {
-    expect(paceOf(steps(), ['a'], total - 12)).toBe('tight')
+  it('turns tight when a step is unchecked at its planned end', () => {
+    expect(paceOf(steps(), ['a'], total - 9)).toBe('tight')
   })
 
-  it('turns on track again when the late step is checked off', () => {
-    expect(paceOf(steps(), ['a'], total - 14)).toBe('tight')
+  it('turns on track again when the step is checked off and the next one still has room', () => {
+    expect(paceOf(steps(), ['a'], total - 10)).toBe('tight')
 
-    expect(paceOf(steps(), ['a', 'b'], total - 14)).toBe('onTrack')
+    expect(paceOf(steps(), ['a', 'b'], total - 10)).toBe('onTrack')
+  })
+
+  it('stays tight after a check-off while the steps after the next one do not fit', () => {
+    // At minute 14 with "b" just checked: 11 left, and "d" after the current "c" needs 12.
+    expect(paceOf(steps(), ['a', 'b'], total - 14)).toBe('tight')
   })
 })
 
