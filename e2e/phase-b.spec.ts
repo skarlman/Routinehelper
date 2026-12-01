@@ -34,11 +34,22 @@ test('the transport can be switched for today and the end time follows', async (
   expect(await problems()).toEqual([])
 })
 
-test('the Nu card says how long the step takes and when it is done', async ({ page }) => {
+test('the Nu card says how long the step takes and when it should be done at the latest', async ({
+  page,
+}) => {
   await startAs(page)
   await setClock(page, 'Måndag', '06:30')
+  const card = page.getByRole('region', { name: 'Nu' })
 
-  await expect(page.getByRole('region', { name: 'Nu' })).toContainText(/min · klar ungefär 06:\d\d/)
+  await expect(card).toContainText(/min · klar senast 0\d:\d\d/)
+  const before = (await card.textContent()) ?? ''
+  const timer = page.getByText(/ kvar$/)
+  const timerBefore = (await timer.textContent()) ?? ''
+
+  // The finish time is counted from the end time, so it stays when the clock moves on.
+  await setClock(page, 'Måndag', '06:33')
+  await expect(timer).not.toHaveText(timerBefore)
+  await expect(card).toHaveText(before)
 })
 
 test('a step that is switched off for today leaves the Nu view', async ({ page }) => {

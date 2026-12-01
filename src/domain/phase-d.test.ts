@@ -348,12 +348,20 @@ describe('the Nu view with temporary steps (58)', () => {
     expect(screenState(data, added, at('mon', '07:00'), 'Alex').view).toBe('active')
   })
 
-  it('shows the finish time of a temporary step that is the current one', () => {
+  it('gives a temporary step that is the last one left until the end time', () => {
     const session = sessionWith([extra], { checked: ['m1', 'm2'] })
 
     const view = screenState(data, session, at('mon', '07:00'), 'Alex')
 
-    expect(view.view === 'active' && view.nuTime).toBe('10 min · klar ungefär 07:10')
+    expect(view.view === 'active' && view.nuTime).toBe('10 min · klar senast 07:30')
+  })
+
+  it('makes room for a temporary step in the finish time of the steps before it', () => {
+    const without = screenState(data, sessionWith([]), at('mon', '06:30'), 'Alex')
+    const withExtra = screenState(data, sessionWith([extra]), at('mon', '06:30'), 'Alex')
+
+    expect(without.view === 'active' && without.nuTime).toBe('5 min · klar senast 07:15')
+    expect(withExtra.view === 'active' && withExtra.nuTime).toBe('5 min · klar senast 07:05')
   })
 
   it('shows no temporary steps from a session of another occurrence', () => {

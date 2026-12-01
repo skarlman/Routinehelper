@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { aPersonData, aSession, aStep, at, sessionKey, weekday } from '@/test/builders'
 import { decideChime, FIVE_MIN_ID } from './chimes'
-import { activeDaysText } from './copy'
+import { activeDaysText, NU_MOVE_ON_TEXT, NU_SHORT_MARK } from './copy'
 import { setDefaultTransport, setMorningTime, toggleStepDay } from './edit'
 import type { MorningDay, Step } from './model'
 import { nuTimeText, plannedStarts } from './plan'
@@ -369,35 +369,64 @@ describe('planned starts and the Nu card text (35)', () => {
     ])
   })
 
-  it('shows the minutes and a finish time while the step fits before the end time', () => {
-    const [first] = list
-    expect(first && nuTimeText(first, at('mon', '07:07'), end)).toBe('5 min · klar ungefär 07:12')
+  // Step a (5 min) with b and c (25 min) unchecked after it: a must be done by 07:05.
+  const [first] = list
+  const text = (clock: string, after = 25) =>
+    first === undefined ? '' : nuTimeText(first, after, at('mon', clock), end)
+
+  it('shows the minutes and the latest finish time: the end time minus the unchecked steps after', () => {
+    expect(text('06:40')).toBe('5 min · klar senast 07:05')
   })
 
-  it('still shows the finish time when the step ends exactly at the end time', () => {
-    const [first] = list
-    expect(first && nuTimeText(first, at('mon', '07:25'), end)).toBe('5 min · klar ungefär 07:30')
+  it('keeps the same finish time as the clock moves on', () => {
+    expect(text('06:50')).toBe(text('06:40'))
+    expect(text('07:00')).toBe(text('06:40'))
+  })
+
+  it('moves the finish time later when a later step is checked off', () => {
+    expect(text('06:40', 10)).toBe('5 min · klar senast 07:20')
+  })
+
+  it('gives the last unchecked step until the end time', () => {
+    expect(text('07:25', 0)).toBe('5 min · klar senast 07:30')
+  })
+
+  it('marks a step with less time than it takes, and shows the minutes there are', () => {
+    expect(text('07:02')).toBe(`${NU_SHORT_MARK} 3 min · klar senast 07:05`)
+    expect(text('07:04')).toBe(`${NU_SHORT_MARK} 1 min · klar senast 07:05`)
+    expect(text('07:28', 0)).toBe(`${NU_SHORT_MARK} 2 min · klar senast 07:30`)
   })
 
   it('counts from the minute on the clock, so the text does not change within that minute', () => {
-    const [first] = list
-    const laterInTheMinute = new Date(at('mon', '07:25').getTime() + 20_000)
-    expect(first && nuTimeText(first, laterInTheMinute, end)).toBe('5 min · klar ungefär 07:30')
+    const laterInTheMinute = new Date(at('mon', '07:02').getTime() + 20_000)
+    expect(first && nuTimeText(first, 25, laterInTheMinute, end)).toBe(text('07:02'))
   })
 
-  it('shows only the minutes when the step would pass the end time, and after it', () => {
-    const [first] = list
-    expect(first && nuTimeText(first, at('mon', '07:26'), end)).toBe('5 min')
-    expect(first && nuTimeText(first, at('mon', '07:40'), end)).toBe('5 min')
+  it('shows no clock time once the latest finish time has come, only a calm nudge', () => {
+    expect(text('07:05')).toBe(NU_MOVE_ON_TEXT)
+    expect(text('07:20')).toBe(NU_MOVE_ON_TEXT)
+    expect(NU_MOVE_ON_TEXT).not.toMatch(/\d/)
   })
 
-  it('puts the text on the screen, also when the time is up', () => {
+  it('shows only the minutes from the end time on', () => {
+    expect(text('07:30')).toBe('5 min')
+    expect(text('07:40', 0)).toBe('5 min')
+  })
+
+  it('puts the text on the screen, counting only the unchecked steps after the current one', () => {
+    // "Klä på dig" m1 5 min, "Ät frukost" m2 15 min.
     const data = aPersonData().withEndTime('morning', 'mon', '07:30').build()
-    const active = screenState(data, null, at('mon', '07:07'), 'Alex')
-    const timeUp = screenState(data, null, at('mon', '07:40'), 'Alex')
+    const nuTime = (clock: string, checked: string[] = []) => {
+      const session = aSession(sessionKey('mon', 'morning'), checked)
+      const view = screenState(data, session, at('mon', clock), 'Alex')
+      return view.view === 'active' || view.view === 'timeUp' ? view.nuTime : null
+    }
 
-    expect(active.view === 'active' && active.nuTime).toBe('5 min · klar ungefär 07:12')
-    expect(timeUp.view === 'timeUp' && timeUp.nuTime).toBe('5 min')
+    expect(nuTime('07:07')).toBe('5 min · klar senast 07:15')
+    expect(nuTime('07:12')).toBe(`${NU_SHORT_MARK} 3 min · klar senast 07:15`)
+    expect(nuTime('07:16')).toBe(NU_MOVE_ON_TEXT)
+    expect(nuTime('07:16', ['m2'])).toBe('5 min · klar senast 07:30')
+    expect(nuTime('07:40')).toBe('5 min')
   })
 })
 

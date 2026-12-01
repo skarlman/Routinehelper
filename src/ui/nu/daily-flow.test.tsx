@@ -1,5 +1,6 @@
 import { act, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
+import { NU_MOVE_ON_TEXT, NU_SHORT_MARK } from '@/domain/copy'
 import { aPersonData, aSession, aStep, at, sessionKey } from '@/test/builders'
 import {
   advance,
@@ -168,32 +169,58 @@ describe('transport (36–38)', () => {
 })
 
 describe('Nu card time (35)', () => {
-  it('shows the minutes and when the step is done, while it fits before the end time', () => {
+  // "Klä på dig" 5 min, then "Ät frukost" 15 min, end 07:30: dressed by 07:15 at the latest.
+  const timeLine = () => within(nuCard()).getByText(/\d min|^Dags/)
+
+  it('shows the minutes and the latest time the step should be done', () => {
     startApp({ now: at('mon', '07:07'), data: onlyWalk().build() })
 
-    expect(within(nuCard()).getByText('5 min · klar ungefär 07:12')).toBeInTheDocument()
+    expect(timeLine()).toHaveTextContent(/^5 min · .*07:15$/)
   })
 
-  it('follows the clock', () => {
+  it('keeps the same finish time while the clock moves on', () => {
     startApp({ now: at('mon', '07:07'), data: onlyWalk().build() })
 
     advance(MINUTE)
 
-    expect(within(nuCard()).getByText('5 min · klar ungefär 07:13')).toBeInTheDocument()
+    expect(timeLine()).toHaveTextContent(/^5 min · .*07:15$/)
   })
 
-  it('shows only the minutes when the step would pass the end time', () => {
-    startApp({ now: at('mon', '07:26'), data: onlyWalk().build() })
+  it('shows the minutes there are, with a mark, when there is less time than the step takes', () => {
+    startApp({ now: at('mon', '07:12'), data: onlyWalk().build() })
 
-    expect(within(nuCard()).getByText('5 min')).toBeInTheDocument()
-    expect(within(nuCard()).queryByText(/klar ungefär/)).not.toBeInTheDocument()
+    expect(timeLine()).toHaveTextContent(/3 min · .*07:15$/)
+    expect(timeLine()).toHaveTextContent(NU_SHORT_MARK)
+  })
+
+  it('shows a calm nudge and no clock time once the finish time has come', () => {
+    startApp({ now: at('mon', '07:16'), data: onlyWalk().build() })
+
+    expect(within(nuCard()).getByText(NU_MOVE_ON_TEXT)).toBeInTheDocument()
+    expect(within(nuCard()).queryByText(/\d\d:\d\d/)).not.toBeInTheDocument()
+  })
+
+  it('gives the next step its own finish time when the current one is done', async () => {
+    const { user } = startApp({ now: at('mon', '07:07'), data: onlyWalk().build() })
+
+    await user.click(within(nuCard()).getByRole('button', { name: /Klart/ }))
+
+    expect(timeLine()).toHaveTextContent(/^15 min · .*07:30$/)
+  })
+
+  it('moves the finish time later when a later step is checked off first', async () => {
+    const { user } = startApp({ now: at('mon', '07:07'), data: onlyWalk().build() })
+
+    await user.click(screen.getByRole('checkbox', { name: /Ät frukost/ }))
+
+    expect(timeLine()).toHaveTextContent(/^5 min · .*07:30$/)
   })
 
   it('shows only the minutes after the end time', () => {
     startApp({ now: at('mon', '07:40'), data: onlyWalk().build() })
 
     expect(within(nuCard()).getByText('5 min')).toBeInTheDocument()
-    expect(screen.queryByText(/klar ungefär/)).not.toBeInTheDocument()
+    expect(within(nuCard()).queryByText(/\d\d:\d\d/)).not.toBeInTheDocument()
   })
 })
 
